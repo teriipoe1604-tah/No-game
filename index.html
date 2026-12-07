@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Défi Duo</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#ff5722;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin:15px 0;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#ff5722;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#e64a19;
+}
+
+.progress{
+    height:25px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    background:#4caf50;
+    width:0%;
+    color:white;
+    text-align:center;
+    line-height:25px;
+}
+
+.checklist label{
+    display:block;
+    margin:8px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔥 Défi Duo</h1>
+
+<div class="card">
+<h2>Poe</h2>
+
+<label>Poids actuel</label>
+<input type="number" id="poePoids" step="0.1">
+
+<div class="progress">
+<div id="poeBar" class="progress-bar"></div>
+</div>
+
+</div>
+
+<div class="card">
+<h2>Tab</h2>
+
+<label>Poids actuel</label>
+<input type="number" id="tabPoids" step="0.1">
+
+<div class="progress">
+<div id="tabBar" class="progress-bar"></div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Suivi du jour</h2>
+
+<label>Minutes de marche</label>
+<input type="number" id="marche">
+
+<div class="checklist">
+<label><input type="checkbox" id="eau"> Pas de boisson sucrée</label>
+<label><input type="checkbox" id="assiette"> Une seule assiette</label>
+<label><input type="checkbox" id="marcher"> Marche effectuée</label>
+</div>
+
+<button onclick="sauvegarder()">Enregistrer</button>
+
+</div>
+
+<div class="card">
+<h2>Résumé</h2>
+<p id="resume"></p>
+</div>
+
+</div>
+
+<script>
+
+const poeDepart = 85.1;
+const poeObjectif = 75;
+
+const tabDepart = 159.6;
+const tabObjectif = 145;
+
+function calculerProgression(actuel, depart, objectif){
+
+let total = depart - objectif;
+let realise = depart - actuel;
+
+let pourcentage = (realise / total) * 100;
+
+if(pourcentage < 0) pourcentage = 0;
+if(pourcentage > 100) pourcentage = 100;
+
+return pourcentage.toFixed(0);
+}
+
+function sauvegarder(){
+
+localStorage.setItem("poePoids",
+document.getElementById("poePoids").value);
+
+localStorage.setItem("tabPoids",
+document.getElementById("tabPoids").value);
+
+localStorage.setItem("marche",
+document.getElementById("marche").value);
+
+localStorage.setItem("eau",
+document.getElementById("eau").checked);
+
+localStorage.setItem("assiette",
+document.getElementById("assiette").checked);
+
+localStorage.setItem("marcher",
+document.getElementById("marcher").checked);
+
+charger();
+}
+
+function charger(){
+
+document.getElementById("poePoids").value =
+localStorage.getItem("poePoids") || "";
+
+document.getElementById("tabPoids").value =
+localStorage.getItem("tabPoids") || "";
+
+document.getElementById("marche").value =
+localStorage.getItem("marche") || "";
+
+document.getElementById("eau").checked =
+localStorage.getItem("eau") === "true";
+
+document.getElementById("assiette").checked =
+localStorage.getItem("assiette") === "true";
+
+document.getElementById("marcher").checked =
+localStorage.getItem("marcher") === "true";
+
+const poe = parseFloat(
+document.getElementById("poePoids").value);
+
+const tab = parseFloat(
+document.getElementById("tabPoids").value);
+
+if(!isNaN(poe)){
+
+let p = calculerProgression(
+poe,
+poeDepart,
+poeObjectif
+);
+
+document.getElementById("poeBar").style.width = p + "%";
+document.getElementById("poeBar").innerHTML = p + "%";
+}
+
+if(!isNaN(tab)){
+
+let p = calculerProgression(
+tab,
+tabDepart,
+tabObjectif
+);
+
+document.getElementById("tabBar").style.width = p + "%";
+document.getElementById("tabBar").innerHTML = p + "%";
+}
+
+document.getElementById("resume").innerHTML =
+"🚶 Marche : " +
+(localStorage.getItem("marche") || 0) +
+" min";
+}
+
+charger();
+
+</script>
+
+</body>
+</html>
