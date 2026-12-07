@@ -1,0 +1,2 @@
+# No-game
+One life
